@@ -1,26 +1,52 @@
-# CST1510 Data App
+# Technology Repository Explorer
 
-This application allows users to view, search, manage and analyse data through an interactive Streamlit dashboard. It also provides user authentication and an AI assistant that answers questions about the dataset.
+An interactive Streamlit application that allows users to explore, compare and analyse GitHub repositories across Cybersecurity, AI and IT. It is designed for students and users interested in technology, programming languages and open-source development.
 
-**Data:** COVID-19 country-level statistics from disease.sh - https://disease.sh/v3/covid-19/countries
+**Data:** GitHub Search API - https://api.github.com/search/repositories
+
+The initial dataset contains 300 records, with 100 records collected for each technology sector. The IT category focuses on DevOps repositories.
 
 ## Run it
 
-```bash
+```
 python -m pip install -r requirements.txt
-python fetch_data.py
-python load_data.py
 streamlit run main.py
 ```
 
-To use the Ask AI page, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and enter your API key. Never upload the file containing the real API key.
+The application automatically loads the included dataset into the SQLite database if the records table does not exist.
+
+To retrieve updated data from the API and reload the records table, run:
+
+```
+python fetch_data.py
+python load_data.py
+```
+
+Running load_data.py replaces the existing repository records.
+
+To use the Ask AI page, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and enter your API key. Never upload the file containing your real API key.
 
 ## What is in it
 
-| File | Purpose |
+| File | Job |
 |---|---|
-| `fetch_data.py` | Retrieves the data from the API. |
-| `load_data.py` | Loads the data into the database. |
-| `main.py`, `pages/` | The Streamlit application. |
-| `app_model/` | Database, users, data management, login state and AI operations. |
-| `tests/` | Automated project tests. |
+| `fetch_data.py` | Retrieves and cleans data from the GitHub API. |
+| `load_data.py` | Loads the CSV dataset into the SQLite database. |
+| `main.py` | Provides the homepage, registration, login and navigation. |
+| `pages/` | Contains the Streamlit application pages. |
+| `app_model/` | Contains the database, user authentication, record management, session state and AI operations. |
+| `app_model/repository_analytics.py` | Contains the class for repository analysis and filtering. |
+| `app_model/repository_record.py` | Contains the class for repository data validation. |
+| `app_model/sector_dashboard.py` | Provides a reusable dashboard for the three technology sectors. |
+| `DATA/tech_repositories.csv` | Contains the technology repository dataset. |
+| `.streamlit/config.toml` | Defines the application colour theme. |
+| `tests/` | Contains the automated project tests. |
+
+## Testing
+
+```
+python -m pytest
+```
+
+The application currently has 23 passing automated tests covering authentication, CRUD operations, AI functionality, repository analytics, input validation and automatic data loading.
+
