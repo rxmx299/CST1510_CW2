@@ -59,5 +59,6 @@ left.bar_chart(df[category].value_counts())
 right.subheader(f"Average {value} per {category}")
 right.bar_chart(df.groupby(category)[value].mean())
 
-st.subheader(f"Every row: {value}")
-st.line_chart(df[value].reset_index(drop=True))
+st.subheader("Top 10 programming languages")
+
+st.bar_chart(df["language"].value_counts().head(10))
