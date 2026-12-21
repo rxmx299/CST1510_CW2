@@ -12,29 +12,47 @@ import requests
  
 # ---- Settings for the COVID-19 Health API ----
  
-URL = "https://disease.sh/v3/covid-19/countries" # the URL of the API
-PARAMS = {}                                      # additional parameters (none needed here)
-RECORDS_KEY = None                               # None because the API response is already a flat list
+URL = "https://api.github.com/search/repositories" # the URL of the API
+
+PARAMS = {                     # additional parameters 
+    "sort": "stars",
+    "order": "desc",
+    "per_page": 100
+}     
+
+TOPICS = {
+    "Cybersecurity": "cybersecurity",
+    "AI": "artificial-intelligence",
+    "IT": "devops"
+}                              
+
+RECORDS_KEY = "items"                                 # None because the API response is already a flat list
  
 # ---- Data filtering settings ----
  
-RENAME = {}                                      # dictionary to rename columns if needed
-KEEP = [                                         # the columns we want to keep in our dataset
-    "country",
-    "continent",
-    "cases",
-    "deaths",
-    "recovered",
-    "tests",
-    "population",
-    "active"
-] 
-MUST_HAVE = ["cases", "continent"]               # removes rows missing data in these required columns
+RENAME = {                             # dictionary to rename columns if needed
+    "full_name": "repository",
+    "stargazers_count": "stars",
+    "html_url": "repository_url"
+}                   
+
+KEEP = [                               # the columns we want to keep in our dataset
+    "repository",
+    "language",
+    "stars",
+    "forks",
+    "open_issues",
+    "created_at",
+    "updated_at",
+    "repository_url"
+]                                         
+
+MUST_HAVE = ["repository", "stars"]               # removes rows missing data in these required columns
 
 # ---- File path configuration ----
 
 # creates the file path for raw.csv inside the DATA folder
-RAW_FILE = Path(__file__).parent / "DATA" / "raw.csv"
+RAW_FILE = Path(__file__).parent / "DATA" / "tech_repositories.csv"
  
 # ---- The functions ---- 
 
@@ -76,17 +94,30 @@ def save_data(df, path):
  
  
 if __name__ == "__main__":
-    # fetch raw data from the API
-    data = get_data(URL, PARAMS)
- 
-    if data is not None:
+
+    tables = []
+
+    for sector, topic in TOPICS.items():
+        params = PARAMS.copy()
+        params["q"] = f"topic:{topic}"
+        # fetch raw data from the API
+        data = get_data(URL, params)
+
+        if data is None:
+            print(f"Could not retrieve {sector} data.")
+            break
         # converts to table and cleans it up
         table = make_table(data, RECORDS_KEY)
         table = tidy_data(table)
+        table["sector"] = sector
 
+        tables.append(table)
+
+    if len(tables) == len(TOPICS):
+        combined_table = pd.concat(tables, ignore_index=True)
         # prints a quick preview of the top rows
-        print("COVID-19 Health Data")
-        print(table.head())
-
+        print("Technology Repository Data")
+        print(combined_table.head())
+        print(combined_table["sector"].value_counts())
         # saves the cleaned data to disk
-        save_data(table, RAW_FILE)
+        save_data(combined_table, RAW_FILE)

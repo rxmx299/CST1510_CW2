@@ -27,9 +27,17 @@ search_text = right.text_input("Contains")
 if search_text:
     df = search_records(conn, search_column, search_text)
 
-low, high = float(df["deaths"].min()), float(df["deaths"].max())
-chosen = st.slider("deaths range", low, high, (low, high))
-df = df[df["deaths"].between(*chosen)]
+if df.empty:
+    st.warning("No matching repositories found.")
+    conn.close()
+    st.stop()
+
+low = int(df["stars"].min())
+high = int(df["stars"].max())
+
+if low < high:
+    chosen = st.slider("Stars range", low, high, (low, high))
+    df = df[df["stars"].between(*chosen)]
 
 # sort
 sort_column = st.selectbox("Sort by", df.columns)

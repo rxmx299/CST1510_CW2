@@ -18,12 +18,12 @@ if __name__ == "__main__":
     conn = connect_database()
     create_user_table(conn)
 
-    csv_file = DATA_FOLDER / "raw.csv"
+    csv_file = DATA_FOLDER / "tech_repositories.csv"
     if csv_file.exists():
         load_csv(conn, csv_file)
         print(f"Loaded {count_records(conn)} rows into the records table.")
     else:
-        print("DATA/raw.csv not found - run fetch_data.py first.")
+        print("DATA/tech_repositories.csv not found - run fetch_data.py first.")
 
     moved = migrate_users_file(conn, DATA_FOLDER / "users.txt")
     print(f"Moved {moved} user(s) from users.txt into the users table.")

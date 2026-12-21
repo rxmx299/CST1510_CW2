@@ -1,4 +1,4 @@
-# Which continent has the most COVID-19 cases per country on average?
+# Which technology sector has the highest average stars per repository?
 """
 pages/2_Dashboard.py - Week 11: numbers and charts about the data.
 """
@@ -25,8 +25,8 @@ if df.empty:
 text_columns = list(df.select_dtypes(exclude="number").columns)
 number_columns = [c for c in df.select_dtypes("number").columns if c != "row_id"]
 
-category = st.sidebar.selectbox("Group by (text column)", text_columns, index=text_columns.index("continent"))
-value = st.sidebar.selectbox("Measure (number column)", number_columns, index=number_columns.index("cases"))
+category = st.sidebar.selectbox("Group by (text column)", text_columns, index=text_columns.index("sector"))
+value = st.sidebar.selectbox("Measure (number column)", number_columns, index=number_columns.index("stars"))
 
 # filter
 choices = sorted(df[category].dropna().unique())
@@ -45,11 +45,11 @@ c3.metric(f"Highest {value}", df[value].max())
 
 averages = df.groupby(category)[value].mean()
 
-if category == "continent" and value == "cases":
-    top_continent = averages.idxmax()
+if category == "sector" and value == "stars":
+    top_sector = averages.idxmax()
     st.metric(
-        f"Highest average COVID-19 cases per country: {top_continent}",
-        f"{averages.loc[top_continent]:,.2f}",
+        f"Highest average stars: {top_sector}",
+        f"{averages.loc[top_sector]:,.2f}"
     )
 
 # charts
