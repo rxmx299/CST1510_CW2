@@ -6,6 +6,7 @@ Each row can be found by its row_id (SQLite's built-in rowid).
 """
 
 import pandas as pd
+import sqlite3
 
 TABLE = "records"
 
@@ -16,6 +17,14 @@ def load_csv(conn, csv_path):
     df.to_sql(TABLE, conn, if_exists="replace", index=False)
     return len(df)
 
+def ensure_records_table(conn, csv_path):
+    try:
+        get_columns(conn)
+    except sqlite3.OperationalError as error:
+        if "no such table: records" in str(error):
+            load_csv(conn, csv_path)
+        else:
+            raise
 
 def get_columns(conn):
     """The column names of the records table."""

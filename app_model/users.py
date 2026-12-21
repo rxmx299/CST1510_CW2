@@ -74,6 +74,8 @@ def register_user(conn, username, password):
         return False, "Username cannot be empty."
     if len(password) < 8:
         return False, "Password must be at least 8 characters."
+    if len(password.encode("utf-8")) > 72:
+        return False, "Password must not exceed 72 bytes."
     try:
         add_user(conn, username, generate_hash(password))
     except sqlite3.IntegrityError:          # the UNIQUE rule on username
@@ -83,10 +85,14 @@ def register_user(conn, username, password):
 
 def login_user(conn, username, password):
     """Check a username and password. Returns (True or False, a message)."""
+
+    if len(password.encode("utf-8")) > 72:
+        return False, "Wrong username or password."
+
     user = get_user(conn, username.strip())
     if user is not None and is_valid_hash(password, user[2]):
         return True, "Welcome back!"
-    return False, "Wrong username or password."      # same message for both problems
+    return False, "Wrong username or password."  # same message for both problems
 
 
 def migrate_users_file(conn, path):

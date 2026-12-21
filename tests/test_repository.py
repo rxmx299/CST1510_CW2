@@ -2,6 +2,8 @@ import pandas as pd
 
 from app_model.repository_analytics import RepositoryAnalytics
 from app_model.repository_record import RepositoryRecord
+from app_model.db import connect_database
+from app_model.records import ensure_records_table, count_records, delete_record
 
 
 def sample_data():
@@ -78,3 +80,19 @@ def test_decimal_forks():
     values["forks"] = 2.5
     record = RepositoryRecord(values)
     assert record.validate()[0] is False
+
+def test_automatic_data_loading(tmp_path):
+    csv_path = tmp_path / "repositories.csv"
+    sample_data().to_csv(csv_path, index=False)
+
+    conn = connect_database(tmp_path / "test.db")
+
+    ensure_records_table(conn, csv_path)
+    assert count_records(conn) == 4
+
+    delete_record(conn, 1)
+
+    ensure_records_table(conn, csv_path)
+    assert count_records(conn) == 3
+
+    conn.close()

@@ -119,3 +119,20 @@ def test_ask_ai_without_a_key_does_not_crash():
 def test_summary_row_count():
     text = build_data_summary(pd.DataFrame({"score": [10, 20]}))
     assert "2 rows" in text
+
+def test_long_password_registration(tmp_path):
+    conn = make_db(tmp_path)
+    password = "a" * 73
+
+    assert register_user(conn, "anna", password)[0] is False
+
+    conn.close()
+
+
+def test_long_password_login(tmp_path):
+    conn = make_db(tmp_path)
+    register_user(conn, "anna", "longenough1")
+
+    assert login_user(conn, "anna", "a" * 73)[0] is False
+
+    conn.close()

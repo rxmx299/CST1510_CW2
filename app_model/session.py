@@ -23,6 +23,7 @@ def log_out():
     st.session_state["logged_in"] = False
     st.session_state["username"] = ""
     st.session_state["role"] = ""
+    st.session_state["chat"] = [] # clears the AI chat history when the user logs out
 
 
 def require_login():
