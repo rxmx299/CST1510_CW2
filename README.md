@@ -3,6 +3,7 @@
 An interactive Streamlit application that allows users to explore, compare and analyse GitHub repositories across Cybersecurity, AI and IT. It is designed for students and users interested in technology, programming languages and open-source development.
 
 **Data:** GitHub Search API - https://api.github.com/search/repositories
+
 **Application URL:** https://technology-repository-explorer.streamlit.app/
 
 The initial dataset contains 300 records, with 100 records collected for each technology sector. The IT category focuses on DevOps repositories.
