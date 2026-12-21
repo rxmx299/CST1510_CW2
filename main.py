@@ -11,9 +11,9 @@ from app_model.schema import create_user_table
 from app_model.session import init_session, log_in, log_out
 from app_model.users import get_user, login_user, register_user
 from pathlib import Path
-from app_model.records import ensure_records_table
+from app_model.records import ensure_records_table, get_all_records
 
-st.set_page_config(page_title="CST1510 Data App", layout="wide")
+st.set_page_config(page_title="Technology Repository Explorer", layout="wide")
 init_session()
 
 conn = connect_database()
@@ -28,11 +28,27 @@ except FileNotFoundError:
     st.error("Technology dataset not found.")
     st.stop()
 
-st.title("CST1510 Data App")
+st.title("Technology Repository Explorer")
+st.write("Explore and compare GitHub repositories across Cybersecurity, AI and IT.")
 
 if st.session_state["logged_in"]:
     st.success(f"You are logged in as {st.session_state['username']}.")
-    st.write("Use the menu on the left: **Data**, **Dashboard** and **Manage**.")
+    st.subheader("Explore technology sectors")
+
+    df = get_all_records(conn)
+    counts = df["sector"].value_counts()
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Cybersecurity records", int(counts.get("Cybersecurity", 0)))
+    col2.metric("AI records", int(counts.get("AI", 0)))
+    col3.metric("IT records", int(counts.get("IT", 0)))
+
+    col1.page_link("pages/5_Cybersecurity.py", label="View Cybersecurity")
+    col2.page_link("pages/6_AI.py", label="View AI")
+    col3.page_link("pages/7_IT.py", label="View IT")
+
+    st.caption("Explore GitHub repository patterns, popularity and programming languages.")
     if st.button("Log out"):
         log_out()
         st.rerun()
