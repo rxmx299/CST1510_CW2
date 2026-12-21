@@ -8,6 +8,7 @@ import streamlit as st
 from app_model.db import connect_database
 from app_model.records import add_record, delete_record, get_all_records, get_columns, update_record
 from app_model.session import require_login
+from app_model.repository_record import RepositoryRecord
 
 st.set_page_config(page_title="Manage", layout="wide")
 require_login()
@@ -29,26 +30,58 @@ with add_tab:
     with st.form("add_form"):
         values = {}
         for column in columns:
-            if is_number[column]:
-                values[column] = st.number_input(column, value=0.0)
+            if column == "sector":
+                values[column] = st.selectbox(
+                    column, ["Cybersecurity", "AI", "IT"]
+                )
+            elif is_number[column]:
+                values[column] = st.number_input(
+                    column, min_value=0, value=0, step=1
+                )
             else:
                 values[column] = st.text_input(column)
         if st.form_submit_button("Add row"):
-            add_record(conn, values)
-            st.success("Row added.")
+            record = RepositoryRecord(values)
+            valid, message = record.validate()
+            
+            if valid:
+                add_record(conn, values)
+                st.success("Row added.")
+            else:
+                st.error(message)
 
 with edit_tab:
     row_id = st.number_input("row_id (shown on the Data page)", min_value=1, step=1, key="edit_id")
     column = st.selectbox("Column to change", columns, key="edit_col")
-    if is_number[column]:
-        new_value = st.number_input("New value", value=0.0, key="edit_number")
+    if column == "sector":
+        new_value = st.selectbox(
+            "New value", ["Cybersecurity", "AI", "IT"], key="edit_sector"
+        )
+    elif is_number[column]:
+        new_value = st.number_input(
+            "New value", min_value=0, value=0, step=1, key="edit_number"
+      )
     else:
         new_value = st.text_input("New value", key="edit_text")
     if st.button("Save change"):
-        if update_record(conn, int(row_id), column, new_value):
-            st.success("Updated.")
-        else:
+        existing = df[df["row_id"] == int(row_id)]
+
+        if existing.empty:
             st.error("No row has that id.")
+        else:
+            values = existing.iloc[0].to_dict()
+            values[column] = new_value
+
+            record = RepositoryRecord(values)
+            valid, message = record.validate()
+
+            if valid:
+                if update_record(conn, int(row_id), column, new_value):
+                    st.success("Updated.")
+                else:
+                    st.error("No row has that id.")
+            else:
+                st.error(message)
 
 with delete_tab:
     delete_id = st.number_input("row_id of the row to delete", min_value=1, step=1, key="delete_id")
