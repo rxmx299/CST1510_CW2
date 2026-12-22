@@ -1,8 +1,8 @@
 """
-Week 8 - Health API Project
- 
-This program collects COVID-19 data from different
-countries and saves the information into a CSV file.
+Technology Repository Explorer
+
+This program collects GitHub repository data across
+Cybersecurity, AI and IT and saves it into a CSV file.
 """
 
 from pathlib import Path
@@ -10,7 +10,7 @@ from pathlib import Path
 import pandas as pd
 import requests
  
-# ---- Settings for the COVID-19 Health API ----
+# ---- Settings for the GitHub API ----
  
 URL = "https://api.github.com/search/repositories" # the URL of the API
 
@@ -26,7 +26,7 @@ TOPICS = {
     "IT": "devops"
 }                              
 
-RECORDS_KEY = "items"                                 # None because the API response is already a flat list
+RECORDS_KEY = "items"                                 # the repository records are stored under the items key
  
 # ---- Data filtering settings ----
  
@@ -51,13 +51,13 @@ MUST_HAVE = ["repository", "stars"]               # removes rows missing data in
 
 # ---- File path configuration ----
 
-# creates the file path for raw.csv inside the DATA folder
+# creates the file path for tech_repositories.csv inside the DATA folder
 RAW_FILE = Path(__file__).parent / "DATA" / "tech_repositories.csv"
  
 # ---- The functions ---- 
 
 def get_data(url, params):
-    """Collect COVID-19 information from the API."""
+    """Collect GitHub repository data from the API."""
     try:
         # sends a GET request to the API with a 15-second timeout limit
         response = requests.get(url, params=params, timeout=15)
@@ -66,7 +66,7 @@ def get_data(url, params):
  
     except requests.RequestException as error:
         # handles request errors and displays an error message instead of crashing
-        print("Could not get the health data:", error)
+        print("Could not get the repository data:", error)
         return None
  
  
@@ -79,7 +79,7 @@ def make_table(data, records_key):
  
  
 def tidy_data(df):
-    """Keep the health columns and remove missing values."""
+    """Keep the repository columns and remove rows with missing required values."""
     df = df.rename(columns=RENAME)     # applies any column renaming rules
     df = df[KEEP]                      # keeps only the columns specified in the KEEP list
     df = df.dropna(subset=MUST_HAVE)   # drops rows with empty values in required columns
@@ -87,7 +87,7 @@ def tidy_data(df):
  
  
 def save_data(df, path):
-    """Save the COVID-19 data into a CSV file."""
+    """Save the repository data into a CSV file."""
     path.parent.mkdir(exist_ok=True)   # ensures the DATA folder exists before saving
     df.to_csv(path, index=False)       # saves the DataFrame to CSV without row indices
     print(f"Saved {len(df)} rows to {path}")

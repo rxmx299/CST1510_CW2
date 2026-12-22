@@ -1,5 +1,6 @@
 """
-load_data.py - Week 10: fill the database. Safe to run again.
+load_data.py - Loads the repository dataset into the SQLite database.
+Running this file again replaces the existing repository records.
 
 Run it:  python load_data.py
 """
