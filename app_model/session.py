@@ -31,6 +31,7 @@ def require_login():
     init_session()
     if not st.session_state["logged_in"]:
         st.warning("Please log in first.")
-        st.page_link("main.py", label="Go to login")
+        if st.button("Go to login"):
+            st.switch_page("main.py")
         st.stop()
     st.sidebar.write(f"Logged in as **{st.session_state['username']}**")
